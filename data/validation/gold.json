@@ -1,6 +1,6 @@
 {
  "about": "Reference labels for 60 sampled comments, used to choose the snark question's wording and to check the substantive question. 20 were drawn from comments the first snark question scored above 0.85, 20 from 0.45-0.85 and 20 below 0.45, so this set over-represents borderline and snarky comments and its rates are not HN-wide rates.",
- "labeler": "Claude (Anthropic's AI model), working with the author. Not yet reviewed by a person.",
+ "labeler": "An AI model, used by the author as a labeling assistant. Not yet reviewed by a person.",
  "definitions": {
   "snark": "1 if the comment is sarcastic, mocking, condescending or contemptuous toward a person or group. Plain disagreement, or criticism of a product or idea in plain words, is 0.",
   "substantive": "1 if the comment adds information, experience or an argument; 0 for a quip, a bare reaction, a bare question or an unsupported assertion."

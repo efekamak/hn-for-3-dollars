@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twenty years of Hacker News, read by Jev, for $3</title>
-<meta name="claude:search" content="A data story about twenty years of Hacker News comments, each read by a decision model that answers typed questions with probabilities. Line charts of topic shares, the rise of AI, a heatmap of attitudes by topic and year, and snark over time, with the method and the full cost of the run.">
 <meta name="description" content="A decision model read a random sample of Hacker News comments from every year since 2007 and answered four questions about each. Topics, mood and snark over twenty years, on a three-dollar budget.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -459,7 +458,7 @@ function renderMethod() {
     p(m, ["The first run asked whether a comment was “dismissive, sarcastic or condescending toward someone or something”. The shares came out near 45%, which looked too high. Reading the comments showed why: plain criticism of a product or an idea counted as snark. I stopped the run and compared four wordings on 60 comments with reference labels:"]);
     html("div", { class: "table-view" }, m).appendChild(table(["Wording", "Ranks snarky first (AUC)", "Error (Brier, lower is better)", `Average probability (reference: ${V.reference_rate.toFixed(2)})`],
       V.wordings.map((w) => [w.name, w.auc.toFixed(2), w.brier.toFixed(3), w.mean_p.toFixed(2)])));
-    p(m, ["Even the first wording ranked comments well; what was wrong was what the question meant. The chosen wording halves the error. Comments read before the change were asked the new question again (", ["code", {}, "hn3/reask.py"], "). The substantive question passed the same check as written (AUC ", V.substantive.auc.toFixed(2), ", average ", V.substantive.mean_p.toFixed(2), " against ", V.substantive.reference_rate.toFixed(2), "). ", ["strong", {}, "Caveat: "], "the 60 reference labels were made by Claude, the AI model the author built this with, not by a person, and 60 comments is a small set. They are in ", ["code", {}, "data/validation/gold.json"], " for anyone to check."]);
+    p(m, ["Even the first wording ranked comments well; what was wrong was what the question meant. The chosen wording halves the error. Comments read before the change were asked the new question again (", ["code", {}, "hn3/reask.py"], "). The substantive question passed the same check as written (AUC ", V.substantive.auc.toFixed(2), ", average ", V.substantive.mean_p.toFixed(2), " against ", V.substantive.reference_rate.toFixed(2), "). ", ["strong", {}, "Caveat: "], "the 60 reference labels were made with an AI model as a labeling assistant and have not been reviewed by a person, and 60 comments is a small set. They are in ", ["code", {}, "data/validation/gold.json"], " for anyone to check."]);
   }
   html("h3", {}, m, "Uncertainty");
   p(m, ["Intervals are 90% cluster-bootstrap intervals: whole sampling windows are resampled, because comments in the same few minutes come from the same threads. They cover sampling error, not errors in Jev's answers."]);
