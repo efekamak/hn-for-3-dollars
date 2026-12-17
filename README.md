@@ -7,8 +7,16 @@ This project answers those questions by having [Jev](https://typesafe.ai), TypeS
 decision model, read a random sample of comments from every year of Hacker News. The rule is a
 hard budget: **everything, including tests, has to fit in $3.02 of API credit.**
 
-> Status: work in progress. The sample is drawn and the pipeline works; the full run and the
-> site are next.
+**Results: [efekamak.github.io/hn-for-3-dollars](https://efekamak.github.io/hn-for-3-dollars/)**
+(the page is also in [`docs/index.html`](docs/index.html) and works opened from disk).
+
+- Hacker News now talks about AI as much as about programming: about 1 comment in 50 until
+  2022, nearly 1 in 5 in 2026.
+- It has grown more negative about nearly everything, AI included; Big Tech is the most
+  disliked topic every year.
+- Snark is at a twenty-year high: 32% of comments in 2026, against about 25% in 2010–2020.
+
+60,473 comments, four questions each, 0 failed calls, 64 minutes, **$2.00 in total**.
 
 ## Why Jev
 
@@ -22,8 +30,8 @@ Jev does not write text. You ask it typed questions and it returns probabilities
 | Adds information or an argument? | `noul` | probability of yes |
 
 All four questions are answered in one call per comment, in about a tenth of a second,
-for about 700 input tokens. At $0.042 per million input tokens (output is free), that is
-**about 34,000 comments per dollar**.
+for a median of 738 input tokens. At $0.042 per million input tokens (output is free), that is
+**about 32,000 comments per dollar**.
 
 ## Method
 
@@ -42,12 +50,16 @@ for about 700 input tokens. At $0.042 per million input tokens (output is free),
 
 ## Budget
 
-| Step | Comments | Cost |
+| Step | Calls | Cost |
 |---|---|---|
-| Probing the API (token overhead tests) | – | < $0.001 |
-| Pilot | 100 | $0.003 |
-| Main run | ~68,000 | ≤ $2.00 (hard cap) |
-| Validation and demos | – | the rest |
+| Token probes, pilot and snark wording tests | ~400 | $0.008 |
+| First run, stopped when the snark question proved too broad | 3,946 | $0.11 |
+| Re-asking those comments the revised snark question | 4,046 | $0.08 |
+| Main run, stopped by the $2.00 cap | 56,427 | $1.80 |
+| **Total** | | **$2.00** |
+
+The snark question was changed after checking four wordings against 60 reference labels; see
+[`data/validation/`](data/validation/) and the "What I got wrong first" part of the page.
 
 ## Reproduce
 
@@ -56,7 +68,7 @@ uv sync
 uv run hn3 sample --per-year 5000      # free: public HN API
 export TYPESAFE_API_KEY=...            # your key
 uv run hn3 run --budget 2.00           # stops before crossing the cap
-uv run hn3 analyze                     # writes docs/data.json
+uv run hn3 analyze                     # writes docs/data.json and docs/index.html
 ```
 
 `data/answers.jsonl.gz` holds every answer (comment ids and probabilities, no text), so the

@@ -1,0 +1,11 @@
+{
+  "title": "Hacker News now talks about AI as much as it talks about programming",
+  "lede": "60,473 comments, drawn at random from every year of Hacker News since 2007, each read by Jev, a model from TypeSafe AI that answers typed questions with probabilities instead of writing text. Four questions per comment: what is it about, how does it feel, is it snarky, does it add anything. The rule: everything had to fit in the $3.02 of API credit I had. The bill came to $2.00, tests included.",
+  "ai-sub": "Share of comments about AI each year (green), against every other topic (gray); shaded: 90% interval. Until 2022, about 1 comment in 50 was about AI. In 2026 it is nearly 1 in 5, level with programming itself: 18.7% against 17.7%, with overlapping intervals.",
+  "h-topics": "Startups faded, politics grew, AI arrived",
+  "f-topics": "Hacker News launched in 2007 as Startup News, and a third of its comments were about startups. In 2026 it is under 4%. Politics and society grew from 12% to a peak of 29% in 2019. Crypto never passed 3% of comments, even in its bubble years.",
+  "h-mood": "Hacker News has grown more negative about nearly everything, AI included",
+  "f-mood": "In 2015 comments about AI were slightly positive on average (2.18). In 2026 they are clearly negative (1.65): the more Hacker News talks about AI, the less it likes it. Big Tech is the most disliked topic in every year and keeps sinking, from 1.61 in 2007 to 1.20.",
+  "h-snark": "Snark is at a twenty-year high",
+  "f-snark": "About one comment in four was snarky from 2010 to 2020. Since 2021 the share has climbed, and 2026 is the snarkiest year in the sample at 32% (90% interval 31–32%). The share of substantive comments peaked at about 82% in 2016–2019 and has slipped to 78%."
+}
