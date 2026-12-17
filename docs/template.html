@@ -4,19 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twenty years of Hacker News, read by Jev, for $3</title>
+<meta name="claude:search" content="A data story about twenty years of Hacker News comments, each read by a decision model that answers typed questions with probabilities. Line charts of topic shares, the rise of AI, a heatmap of attitudes by topic and year, and snark over time, with the method and the full cost of the run.">
 <meta name="description" content="A decision model read a random sample of Hacker News comments from every year since 2007 and answered four questions about each. Topics, mood and snark over twenty years, on a three-dollar budget.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
 .viz-root {
   color-scheme: light;
-  --page: #f9f9f9;
+  --page: #ffffff;
   --surface: #ffffff;
-  --text-1: #191919;
-  --text-2: #666666;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --accent: #257de0;
-  --muted: #c9c9c9;
-  --ring: rgba(11,11,11,0.10);
+  --text-1: #0b0b10;
+  --text-2: #5c5f66;
+  --grid: #e9ebee;
+  --axis: #c2c5ca;
+  --accent: #00a862;
+  --band: #00a862;
+  --band-ink: #0b0b10;
+  --mist: #eafaf2;
+  --muted: #cfd2d6;
+  --ring: rgba(11,11,16,0.10);
   --neg: #dc3c3d;
   --mid: #efefef;
   --pos: #1b64be;
@@ -24,148 +31,159 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --text-1: #efefef;
-    --text-2: #9c9c9c;
-    --grid: #303030;
-    --axis: #474747;
-    --accent: #338ced;
-    --muted: #4a4a4a;
-    --ring: rgba(255,255,255,0.10);
-    --neg: #eb6263;
-    --mid: #383838;
-    --pos: #519ced;
+    --page: #07130d; --surface: #07130d; --text-1: #e9f3ee; --text-2: #9aa8a1;
+    --grid: #1c2a23; --axis: #34463d; --accent: #2bd086; --band: #00a862; --band-ink: #04100a;
+    --mist: #0e2219; --muted: #3a4a42; --ring: rgba(255,255,255,0.10);
+    --neg: #eb6263; --mid: #2a3530; --pos: #519ced;
   }
 }
 :root[data-theme="dark"] .viz-root {
   color-scheme: dark;
-  --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
-  --grid: #303030; --axis: #474747; --accent: #338ced; --muted: #4a4a4a;
-  --ring: rgba(255,255,255,0.10); --neg: #eb6263; --mid: #383838; --pos: #519ced;
+  --page: #07130d; --surface: #07130d; --text-1: #e9f3ee; --text-2: #9aa8a1;
+  --grid: #1c2a23; --axis: #34463d; --accent: #2bd086; --band: #00a862; --band-ink: #04100a;
+  --mist: #0e2219; --muted: #3a4a42; --ring: rgba(255,255,255,0.10);
+  --neg: #eb6263; --mid: #2a3530; --pos: #519ced;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; }
-body { background: var(--page); }
+body { background: var(--page); overflow-x: clip; }
 .viz-root {
   background: var(--page);
   color: var(--text-1);
-  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100vh;
-  padding: 48px 20px 80px;
 }
-.wrap { max-width: 920px; margin: 0 auto; }
-h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
-h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+h1, h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 500; letter-spacing: -0.02em; }
+h1 { font-size: clamp(32px, 5.4vw, 52px); line-height: 1.05; margin: 0 0 18px; max-width: 16em; }
+h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.1; margin: 0 0 8px; max-width: 22em; }
 p { margin: 0 0 14px; }
-.lede { font-size: 18px; color: var(--text-2); max-width: 720px; }
-.lede strong { color: var(--text-1); }
-a { color: var(--accent); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 32px 0 8px; }
-.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; }
-.tile .label { font-size: 13px; color: var(--text-2); }
-.tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
-.tile .note { font-size: 12px; color: var(--text-2); }
-section.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 24px; margin-top: 24px; }
-.sub { color: var(--text-2); font-size: 15px; margin-bottom: 16px; max-width: 720px; }
-.finding { font-size: 16px; margin: 14px 0 0; max-width: 720px; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+header { padding: 56px 0 20px; }
+.kicker { font-size: 15px; color: var(--text-2); margin-bottom: 14px; }
+.lede { font-size: 18px; color: var(--text-2); max-width: 46em; }
+.lede strong { color: var(--text-1); font-weight: 600; }
+.hero { padding: 8px 0 0; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--text-1); border-bottom: 1px solid var(--grid); margin: 28px 0 0; }
+.fig { padding: 14px 16px 16px 0; }
+.fig + .fig { padding-left: 16px; border-left: 1px solid var(--grid); }
+.fig .label { font-size: 13px; color: var(--text-2); }
+.fig .value { font-family: "Space Grotesk", Inter, sans-serif; font-size: 30px; font-weight: 500; line-height: 1.15; margin-top: 4px; }
+.fig .note { font-size: 13px; color: var(--text-2); }
+.fig.main { background: var(--band); color: var(--band-ink); padding-left: 16px; }
+.fig.main .label, .fig.main .note { color: var(--band-ink); opacity: 0.8; }
+section.band { padding: 56px 0; border-top: 1px solid var(--grid); }
+section.band.mist { background: var(--mist); border-top: none; }
+.sub { color: var(--text-2); font-size: 16px; margin-bottom: 22px; max-width: 46em; }
+.finding { font-size: 17px; margin: 18px 0 0; max-width: 46em; }
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; overflow: visible; }
-.chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-2); font-variant-numeric: tabular-nums; }
-.chart text.label { fill: var(--text-1); font-weight: 600; }
-.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 18px 20px; }
-.multiples h3 { font-size: 13px; font-weight: 600; margin: 0; }
-.multiples .now { font-size: 12px; color: var(--text-2); font-weight: 400; }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-.pair h3 { font-size: 15px; margin: 0 0 2px; }
+.chart text { font: 12px Inter, system-ui, sans-serif; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.chart text.label { fill: var(--text-1); font-weight: 600; font-size: 13px; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px 28px; }
+.multiples h3 { font-size: 14px; font-weight: 600; margin: 0; }
+.multiples .now { font-size: 13px; color: var(--text-2); font-weight: 400; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px; }
+.pair h3 { font-size: 16px; margin: 0 0 4px; }
 .tooltip {
-  position: absolute; pointer-events: none; z-index: 5; min-width: 140px;
+  position: absolute; pointer-events: none; z-index: 5; min-width: 150px;
   background: var(--surface); border: 1px solid var(--ring); border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12); padding: 8px 10px; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14); padding: 8px 10px; font-size: 13px; line-height: 1.45;
 }
 .tooltip .t { color: var(--text-2); margin-bottom: 4px; }
 .tooltip .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .tooltip .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
 .tooltip .v { font-weight: 600; }
 .tooltip .n { color: var(--text-2); }
-.legend { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); margin-top: 10px; flex-wrap: wrap; }
+.legend { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); margin-top: 12px; flex-wrap: wrap; }
 .legend .ramp { width: 180px; height: 10px; border-radius: 5px; }
-.legend .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--ring); }
+.legend .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--axis); }
 button.table-toggle {
-  margin-top: 12px; background: none; border: 1px solid var(--ring); color: var(--text-2);
-  border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer;
+  margin-top: 16px; background: none; border: 1px solid var(--axis); color: var(--text-1);
+  border-radius: 8px; min-height: 36px; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer;
 }
-button.table-toggle:hover { color: var(--text-1); }
-.table-view { overflow-x: auto; margin-top: 10px; }
-table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+button.table-toggle:hover { border-color: var(--text-1); }
+button.table-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table-view { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0 14px; }
+th, td { padding: 5px 12px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-th { color: var(--text-2); font-weight: 600; }
-.method h3 { font-size: 16px; margin: 18px 0 4px; }
-.method p, .method li { color: var(--text-2); font-size: 15px; max-width: 720px; }
-.method strong { color: var(--text-1); }
-code { font-size: 0.92em; }
-footer { color: var(--text-2); font-size: 14px; margin-top: 32px; }
+th { color: var(--text-2); font-weight: 600; white-space: normal; vertical-align: bottom; }
+.method { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.method h3 { font-size: 17px; margin: 24px 0 6px; }
+.method p, .method li { color: var(--text-2); font-size: 16px; }
+.method strong { color: var(--text-1); font-weight: 600; }
+code { font-size: 0.9em; overflow-wrap: anywhere; }
+footer { color: var(--text-2); font-size: 14px; padding: 32px 0 64px; border-top: 1px solid var(--grid); }
 </style>
 </head>
 <body>
 <main class="viz-root">
-<div class="wrap">
-  <header>
-    <h1 id="title">Twenty years of Hacker News, read by an AI, for $3</h1>
-    <p class="lede" id="lede"></p>
-  </header>
-  <div class="kpis" id="kpis"></div>
-
-  <section class="card">
-    <h2>What Hacker News talks about</h2>
-    <p class="sub">Share of comments about each topic, by year. Shaded: 90% interval.</p>
-    <div class="multiples" id="topics"></div>
-    <p class="finding" id="f-topics"></p>
-    <button class="table-toggle" data-table="topics">Show table</button>
-    <div class="table-view" id="table-topics" hidden></div>
-  </section>
-
-  <section class="card">
-    <h2>The AI takeover</h2>
-    <p class="sub">Share of comments about AI each year, against every other topic (gray).</p>
-    <div class="chart" id="ai"></div>
-    <p class="finding" id="f-ai"></p>
-  </section>
-
-  <section class="card">
-    <h2>How Hacker News feels about each topic</h2>
-    <p class="sub">Average attitude of comments on a topic, from very negative (0) to very positive (4); 2 is neutral. Empty cells: too few comments to say.</p>
-    <div class="chart" id="mood"></div>
-    <div class="legend" id="mood-legend"></div>
-    <p class="finding" id="f-mood"></p>
-    <button class="table-toggle" data-table="mood">Show table</button>
-    <div class="table-view" id="table-mood" hidden></div>
-  </section>
-
-  <section class="card">
-    <h2>Is Hacker News getting snarkier?</h2>
-    <p class="sub">Share of comments that are dismissive, sarcastic or condescending, and share that add information, experience or an argument.</p>
-    <div class="pair">
-      <div><h3>Snarky</h3><div class="chart" id="snark"></div></div>
-      <div><h3>Substantive</h3><div class="chart" id="subst"></div></div>
+  <div class="wrap">
+    <header>
+      <div class="kicker" id="kicker">Twenty years of Hacker News, read by an AI</div>
+      <h1 id="title">Twenty years of Hacker News, read by an AI, for $3</h1>
+      <p class="lede" id="lede"></p>
+    </header>
+    <div class="hero">
+      <div class="chart" id="ai"></div>
+      <p class="sub" id="ai-sub" style="margin-top:10px">Share of comments about AI each year (green), against every other topic (gray). Shaded: 90% interval.</p>
     </div>
-    <p class="finding" id="f-snark"></p>
-    <button class="table-toggle" data-table="tone">Show table</button>
-    <div class="table-view" id="table-tone" hidden></div>
+    <div class="figures" id="kpis"></div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 id="h-topics">What Hacker News talks about</h2>
+      <p class="sub">Share of comments about each topic, by year. Shaded: 90% interval.</p>
+      <div class="multiples" id="topics"></div>
+      <p class="finding" id="f-topics"></p>
+      <button class="table-toggle" data-table="topics">Show table</button>
+      <div class="table-view" id="table-topics" hidden></div>
+    </div>
   </section>
 
-  <section class="card method">
-    <h2>How this was made</h2>
-    <div id="method"></div>
+  <section class="band mist">
+    <div class="wrap">
+      <h2 id="h-mood">How Hacker News feels about each topic</h2>
+      <p class="sub">Average attitude of comments on a topic, from very negative (0) to very positive (4); 2 is neutral. Empty cells: too few comments to say.</p>
+      <div class="chart" id="mood"></div>
+      <div class="legend" id="mood-legend"></div>
+      <p class="finding" id="f-mood"></p>
+      <button class="table-toggle" data-table="mood">Show table</button>
+      <div class="table-view" id="table-mood" hidden></div>
+    </div>
   </section>
 
-  <footer>
-    Code, data and every answer: <a href="https://github.com/efekamak/hn-for-3-dollars">github.com/efekamak/hn-for-3-dollars</a>.
-    Built by <a href="https://github.com/efekamak">@efekamak</a> with <a href="https://typesafe.ai">TypeSafe AI</a>'s Jev.
-    Comments come from the public <a href="https://hn.algolia.com/api">HN Algolia API</a>; authors were never stored.
-  </footer>
-</div>
+  <section class="band">
+    <div class="wrap">
+      <h2 id="h-snark">Is Hacker News getting snarkier?</h2>
+      <p class="sub">Share of comments that are sarcastic, mocking or condescending toward people, and share that add information, experience or an argument.</p>
+      <div class="pair">
+        <div><h3>Snarky</h3><div class="chart" id="snark"></div></div>
+        <div><h3>Substantive</h3><div class="chart" id="subst"></div></div>
+      </div>
+      <p class="finding" id="f-snark"></p>
+      <button class="table-toggle" data-table="tone">Show table</button>
+      <div class="table-view" id="table-tone" hidden></div>
+    </div>
+  </section>
+
+  <section class="band mist">
+    <div class="wrap">
+      <h2>How this was made</h2>
+      <div class="method" id="method"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <footer>
+      Code, data and every answer: <a href="https://github.com/efekamak/hn-for-3-dollars">github.com/efekamak/hn-for-3-dollars</a>.
+      Built by <a href="https://github.com/efekamak">@efekamak</a> with <a href="https://typesafe.ai">TypeSafe AI</a>'s Jev.
+      Comments come from the public <a href="https://hn.algolia.com/api">HN Algolia API</a>; authors were never stored.
+      Not affiliated with Hacker News, Y Combinator or TypeSafe AI.
+    </footer>
+  </div>
 </main>
 
 <script id="data" type="application/json">__DATA__</script>
@@ -405,17 +423,19 @@ document.querySelectorAll("button.table-toggle").forEach((b) => b.addEventListen
 // ---------- text ----------
 function fill(id, text) { const n = document.getElementById(id); if (n && text) n.textContent = text; }
 function renderText() {
-  document.getElementById("title").textContent = `Twenty years of Hacker News, read by an AI, for ${money(META.cost_usd)}`;
+  const F = DATA.findings || {};
+  document.getElementById("title").textContent = F.title || `Twenty years of Hacker News, read by an AI, for ${money(META.cost_usd)}`;
+  fill("kicker", `Twenty years of Hacker News, read by an AI, for ${money(META.cost_usd)}`);
   fill("lede", `${META.comments.toLocaleString("en-US")} comments, drawn at random from every year of Hacker News since ${YEARS[0]}, each read by Jev, a model from TypeSafe AI that answers typed questions with probabilities instead of writing text. Four questions per comment: what is it about, how does it feel, is it snarky, does it add anything. Total bill: ${money(META.cost_usd)}.`);
   const kpis = document.getElementById("kpis");
   kpis.replaceChildren();
-  const tile = (label, value, note) => { const t = html("div", { class: "tile" }, kpis); html("div", { class: "label" }, t, label); html("div", { class: "value" }, t, value); if (note) html("div", { class: "note" }, t, note); };
+  const tile = (label, value, note, main) => { const t = html("div", { class: main ? "fig main" : "fig" }, kpis); html("div", { class: "label" }, t, label); html("div", { class: "value" }, t, value); if (note) html("div", { class: "note" }, t, note); };
+  tile("Total cost", money(META.cost_usd), `${compact(META.input_tokens)} input tokens`, true);
   tile("Comments read", compact(META.comments), `${YEARS[0]}–${LAST}`);
-  tile("Total cost", money(META.cost_usd), `${compact(META.input_tokens)} input tokens`);
-  tile("Comments per dollar", compact(Math.round(META.comments / META.cost_usd)), "4 questions each");
-  tile("Time per comment", `${META.latency_ms_p50} ms`, `median; 95th pct ${META.latency_ms_p95} ms`);
+  tile("Comments per dollar", compact(Math.round(1 / (META.tokens_per_comment_median * META.price_per_mtok / 1e6))), `${META.tokens_per_comment_median} tokens per comment`);
+  tile("Time per answer", `${META.latency_ms_p50} ms`, `median call; 95% under ${META.latency_ms_p95} ms`);
   if (META.wall_seconds) tile("Whole run", `${Math.round(META.wall_seconds / 60)} min`, `${META.calls_per_second} comments/s`);
-  for (const [id, text] of Object.entries(DATA.findings || {})) fill(id, text);
+  for (const [id, text] of Object.entries(F)) if (id !== "title") fill(id, text);
 }
 
 function renderMethod() {
@@ -426,25 +446,25 @@ function renderMethod() {
   p(m, ["Each year was cut into equal time windows. Windows were drawn at random and every comment in a drawn window kept, so every comment from a year had the same chance of being picked. About ", ["strong", {}, Math.round(META.comments / YEARS.length).toLocaleString("en-US")], " comments per year were read. Jev saw the thread title and the comment, never the author. ", LAST !== LAST_FULL ? `${LAST} runs to mid-December.` : ""]);
   html("h3", {}, m, "The questions");
   const ul = html("ul", {}, m);
-  [["Topic", "a choice of ten topics, with a probability for each"], ["Attitude", "a score from very negative (0) to very positive (4)"], ["Snarky", "yes/no: dismissive, sarcastic or condescending"], ["Substantive", "yes/no: adds information, experience or an argument"]].forEach(([a, b]) => { const li = html("li", {}, ul); html("strong", {}, li, a + ": "); li.append(b); });
+  [["Topic", "a choice of ten topics, with a probability for each"], ["Attitude", "a score from very negative (0) to very positive (4)"], ["Snarky", "yes/no: sarcastic, mocking or condescending toward people (plain criticism does not count)"], ["Substantive", "yes/no: adds information, experience or an argument"]].forEach(([a, b]) => { const li = html("li", {}, ul); html("strong", {}, li, a + ": "); li.append(b); });
   p(m, ["All four are answered in one call, as typed values: no text is generated and nothing needs parsing."]);
   html("h3", {}, m, "Counting with probabilities");
   const d = Y(LAST_FULL);
   const diffs = TOPIC_KEYS.map((k) => ({ k, mean: d.topic_share[k][0], top: d.topic_argmax_share[k] })).sort((a, b) => b.mean - a.mean);
   p(m, ["A topic's share is the ", ["strong", {}, "average probability"], " Jev gives it, not the number of comments where it wins. If the probabilities are calibrated, the average is an unbiased estimate of the share; counting winners undercounts topics that are often a close second. The two differ, here for ", String(LAST_FULL), ":"]);
-  m.appendChild(table(["Topic", "Average probability", "Comments where it wins"], diffs.map((r) => [TOPIC_NAMES[r.k], pct(r.mean, 1), pct(r.top, 1)])));
+  html("div", { class: "table-view" }, m).appendChild(table(["Topic", "Average probability", "Comments where it wins"], diffs.map((r) => [TOPIC_NAMES[r.k], pct(r.mean, 1), pct(r.top, 1)])));
   const V = DATA.validation;
   if (V) {
     html("h3", {}, m, "What I got wrong first");
     p(m, ["The first run asked whether a comment was “dismissive, sarcastic or condescending toward someone or something”. The shares came out near 45%, which looked too high. Reading the comments showed why: plain criticism of a product or an idea counted as snark. I stopped the run and compared four wordings on 60 comments with reference labels:"]);
-    m.appendChild(table(["Wording", "Ranks snarky first (AUC)", "Error (Brier, lower is better)", `Average probability (reference: ${V.reference_rate.toFixed(2)})`],
+    html("div", { class: "table-view" }, m).appendChild(table(["Wording", "Ranks snarky first (AUC)", "Error (Brier, lower is better)", `Average probability (reference: ${V.reference_rate.toFixed(2)})`],
       V.wordings.map((w) => [w.name, w.auc.toFixed(2), w.brier.toFixed(3), w.mean_p.toFixed(2)])));
     p(m, ["Even the first wording ranked comments well; what was wrong was what the question meant. The chosen wording halves the error. Comments read before the change were asked the new question again (", ["code", {}, "hn3/reask.py"], "). The substantive question passed the same check as written (AUC ", V.substantive.auc.toFixed(2), ", average ", V.substantive.mean_p.toFixed(2), " against ", V.substantive.reference_rate.toFixed(2), "). ", ["strong", {}, "Caveat: "], "the 60 reference labels were made by Claude, the AI model the author built this with, not by a person, and 60 comments is a small set. They are in ", ["code", {}, "data/validation/gold.json"], " for anyone to check."]);
   }
   html("h3", {}, m, "Uncertainty");
   p(m, ["Intervals are 90% cluster-bootstrap intervals: whole sampling windows are resampled, because comments in the same few minutes come from the same threads. They cover sampling error, not errors in Jev's answers."]);
   html("h3", {}, m, "Cost");
-  p(m, [`Jev charged for ${META.input_tokens.toLocaleString("en-US")} input tokens at $${META.price_per_mtok} per million; output tokens are free. That is ${money(META.cost_usd)} for the run, about ${Math.round(META.input_tokens / META.comments)} tokens per comment. Model: ${META.models.join(", ")}.`]);
+  p(m, [`Jev charges $${META.price_per_mtok} per million input tokens; output tokens are free. The whole bill is ${money(META.cost_usd)} for ${META.input_tokens.toLocaleString("en-US")} input tokens. That includes everything: token probes, the pilot, the wording tests, the stopped first run and re-asking its comments. A typical comment took ${META.tokens_per_comment_median} tokens for all four questions, about ${compact(Math.round(1 / (META.tokens_per_comment_median * META.price_per_mtok / 1e6)))} comments per dollar. Model: ${META.models.join(", ")}.`]);
 }
 
 // ---------- charts ----------
@@ -464,6 +484,7 @@ function renderCharts() {
   lineChart(document.getElementById("ai"), {
     series: TOPIC_KEYS.filter((k) => k !== "other").map((k) => ({ name: TOPIC_NAMES[k], pts: seriesOf((d) => d.topic_share[k]), emphasis: k === "ai", label: k === "ai" })),
     refs: [{ x: 2022.9, label: "ChatGPT" }],
+    height: Math.round(Math.max(280, Math.min(460, innerHeight * 0.48))),
   });
   heatmap(document.getElementById("mood"), document.getElementById("mood-legend"));
   const tone = (key) => ({ series: [{ name: key, pts: seriesOf((d) => d[key]), emphasis: true, label: true }], height: 220 });

@@ -56,7 +56,7 @@ uv sync
 uv run hn3 sample --per-year 5000      # free: public HN API
 export TYPESAFE_API_KEY=...            # your key
 uv run hn3 run --budget 2.00           # stops before crossing the cap
-uv run hn3 analyze                     # writes site/data.json
+uv run hn3 analyze                     # writes docs/data.json
 ```
 
 `data/answers.jsonl.gz` holds every answer (comment ids and probabilities, no text), so the

@@ -16,13 +16,13 @@ from pathlib import Path
 import numpy as np
 
 from hn3.questions import SENTIMENT_LEVELS, TOPICS
-from hn3.run import PRICE_PER_MTOK, read_answers
+from hn3.run import PRICE_PER_MTOK, PRIOR_TOKENS, read_answers
 
-OUT = Path("site/data.json")
-TEMPLATE = Path("site/template.html")
-PAGE = Path("site/index.html")
+OUT = Path("docs/data.json")
+TEMPLATE = Path("docs/template.html")
+PAGE = Path("docs/index.html")
 RUN_LOG = Path("data/run.json")  # wall time of the main run, written by hand from the runner's output
-FINDINGS = Path("site/findings.json")  # the sentences under each chart, written after reading the numbers
+FINDINGS = Path("docs/findings.json")  # the sentences under each chart, written after reading the numbers
 BOOT = 300
 LEVELS = np.arange(len(SENTIMENT_LEVELS))
 
@@ -75,7 +75,8 @@ def yearly(rows: list[dict], seed: int = 0) -> dict:
 
 def main() -> None:
     rows = read_answers()
-    tokens = sum(r["in"] for r in rows)
+    # The bill counts everything, including test calls made outside the runner.
+    tokens = sum(r["in"] for r in rows) + PRIOR_TOKENS
     ms = np.array([r["ms"] for r in rows])
     data = {
         "meta": {
@@ -83,6 +84,8 @@ def main() -> None:
             "input_tokens": tokens,
             "cost_usd": round(tokens * PRICE_PER_MTOK / 1_000_000, 4),
             "price_per_mtok": PRICE_PER_MTOK,
+            # Median, because comments asked twice (first snark wording, then the new one) carry both calls.
+            "tokens_per_comment_median": int(np.median([r["in"] for r in rows])) if rows else None,
             "models": sorted({r["model"] for r in rows}),
             "latency_ms_p50": int(np.percentile(ms, 50)) if len(ms) else None,
             "latency_ms_p95": int(np.percentile(ms, 95)) if len(ms) else None,
