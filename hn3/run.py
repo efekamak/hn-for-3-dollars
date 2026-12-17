@@ -17,12 +17,13 @@ from pathlib import Path
 
 from typesafe_sdk import AsyncTypeSafeClient, RetryPolicy, TypeSafeAPIError
 
-from hn3.questions import MODEL, QUESTIONS, SENTIMENT_LEVELS, TOPICS, state_for
+from hn3.questions import MODEL, QUESTION_VERSION, QUESTIONS, SENTIMENT_LEVELS, TOPICS, state_for
 from hn3.sample import load
 
 ANSWERS = Path("data/raw/answers.jsonl")
+RUN_LOG = Path("data/run.json")
 PRICE_PER_MTOK = 0.042  # USD per million input tokens; output tokens are free
-PRIOR_TOKENS = 10_000  # generous allowance for test calls made outside this runner
+PRIOR_TOKENS = 110_000  # test calls made outside this runner: token probes and the snark wording comparison
 WORST_CASE_TOKENS = 1_500  # fixed overhead + questions + a 2,000-character comment, rounded up
 
 
@@ -54,6 +55,7 @@ def compact(comment: dict, response, latency_ms: float) -> dict:
         "year": comment["year"],
         "window": comment["window"],
         "model": response.model,
+        "qv": QUESTION_VERSION,
         "in": response.usage.input_tokens,
         "ms": round(latency_ms),
         "topic": [round(topic[k], 4) for k in TOPICS],
@@ -124,3 +126,5 @@ async def run(limit: int | None, budget_usd: float, rps: float, concurrency: int
     out.close()
     elapsed = time.monotonic() - started_at
     print(f"Finished {finished} calls ({failures} failed) in {elapsed:.0f}s; total spent ${usd(spent):.4f}")
+    if limit is None and finished:
+        RUN_LOG.write_text(json.dumps({"calls": finished, "failures": failures, "seconds": round(elapsed)}) + "\n")

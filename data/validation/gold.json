@@ -1,0 +1,310 @@
+{
+ "about": "Reference labels for 60 sampled comments, used to choose the snark question's wording and to check the substantive question. 20 were drawn from comments the first snark question scored above 0.85, 20 from 0.45-0.85 and 20 below 0.45, so this set over-represents borderline and snarky comments and its rates are not HN-wide rates.",
+ "labeler": "Claude (Anthropic's AI model), working with the author. Not yet reviewed by a person.",
+ "definitions": {
+  "snark": "1 if the comment is sarcastic, mocking, condescending or contemptuous toward a person or group. Plain disagreement, or criticism of a product or idea in plain words, is 0.",
+  "substantive": "1 if the comment adds information, experience or an argument; 0 for a quip, a bare reaction, a bare question or an unsupported assertion."
+ },
+ "items": [
+  {
+   "id": 7074723,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 22945652,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 619705,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 9324724,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 7578234,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 25577902,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 21177320,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 37367000,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 46030630,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 3076716,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 42605092,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 30011268,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 7981343,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 258584,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 1976782,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 49068426,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 34353031,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 2356325,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 16404247,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 3382848,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 2156306,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 5514558,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 13034176,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 5775249,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 534873,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 39910684,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 626066,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 43704106,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 15101722,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 131321,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 48056101,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 9984114,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 1118422,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 162242,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 4334899,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 30231683,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 4760389,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 4257352,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 10815840,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 3277300,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 25497645,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 41955696,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 50786153,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 764992,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 43400076,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 22503678,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 11960062,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 12162993,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 36448509,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 46741460,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 13770191,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 24025380,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 44867588,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 25177069,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 6224026,
+   "snark": 0,
+   "substantive": 0
+  },
+  {
+   "id": 36620273,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 35680124,
+   "snark": 1,
+   "substantive": 1
+  },
+  {
+   "id": 9448908,
+   "snark": 0,
+   "substantive": 1
+  },
+  {
+   "id": 54066,
+   "snark": 1,
+   "substantive": 0
+  },
+  {
+   "id": 31083779,
+   "snark": 0,
+   "substantive": 1
+  }
+ ]
+}

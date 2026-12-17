@@ -19,6 +19,10 @@ from hn3.questions import SENTIMENT_LEVELS, TOPICS
 from hn3.run import PRICE_PER_MTOK, read_answers
 
 OUT = Path("site/data.json")
+TEMPLATE = Path("site/template.html")
+PAGE = Path("site/index.html")
+RUN_LOG = Path("data/run.json")  # wall time of the main run, written by hand from the runner's output
+FINDINGS = Path("site/findings.json")  # the sentences under each chart, written after reading the numbers
 BOOT = 300
 LEVELS = np.arange(len(SENTIMENT_LEVELS))
 
@@ -87,9 +91,21 @@ def main() -> None:
         },
         "years": yearly(rows),
     }
+    if RUN_LOG.exists():
+        run = json.loads(RUN_LOG.read_text())
+        data["meta"]["wall_seconds"] = run["seconds"]
+        data["meta"]["calls_per_second"] = round(run["calls"] / run["seconds"], 1)
+    validation = Path("data/validation/results.json")
+    if validation.exists():
+        data["validation"] = json.loads(validation.read_text())
+    if FINDINGS.exists():
+        data["findings"] = json.loads(FINDINGS.read_text())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1))
-    print(f"wrote {OUT}: {len(rows)} comments, {len(data['years'])} years, ${data['meta']['cost_usd']}")
+    # One self-contained page: the data is embedded, so it works from a file, Pages or anywhere.
+    embedded = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    PAGE.write_text(TEMPLATE.read_text().replace("__DATA__", embedded))
+    print(f"wrote {OUT} and {PAGE}: {len(rows)} comments, {len(data['years'])} years, ${data['meta']['cost_usd']}")
 
 
 if __name__ == "__main__":

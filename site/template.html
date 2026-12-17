@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty years of Hacker News, read by Jev, for $3</title>
+<meta name="description" content="A decision model read a random sample of Hacker News comments from every year since 2007 and answered four questions about each. Topics, mood and snark over twenty years, on a three-dollar budget.">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text-1: #191919;
+  --text-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --accent: #257de0;
+  --muted: #c9c9c9;
+  --ring: rgba(11,11,11,0.10);
+  --neg: #dc3c3d;
+  --mid: #efefef;
+  --pos: #1b64be;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text-1: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --accent: #338ced;
+    --muted: #4a4a4a;
+    --ring: rgba(255,255,255,0.10);
+    --neg: #eb6263;
+    --mid: #383838;
+    --pos: #519ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --accent: #338ced; --muted: #4a4a4a;
+  --ring: rgba(255,255,255,0.10); --neg: #eb6263; --mid: #383838; --pos: #519ced;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); }
+.viz-root {
+  background: var(--page);
+  color: var(--text-1);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  padding: 48px 20px 80px;
+}
+.wrap { max-width: 920px; margin: 0 auto; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
+h2 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--text-2); max-width: 720px; }
+.lede strong { color: var(--text-1); }
+a { color: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 32px 0 8px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; }
+.tile .label { font-size: 13px; color: var(--text-2); }
+.tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.tile .note { font-size: 12px; color: var(--text-2); }
+section.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 16px; padding: 24px; margin-top: 24px; }
+.sub { color: var(--text-2); font-size: 15px; margin-bottom: 16px; max-width: 720px; }
+.finding { font-size: 16px; margin: 14px 0 0; max-width: 720px; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.chart text.label { fill: var(--text-1); font-weight: 600; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 18px 20px; }
+.multiples h3 { font-size: 13px; font-weight: 600; margin: 0; }
+.multiples .now { font-size: 12px; color: var(--text-2); font-weight: 400; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.pair h3 { font-size: 15px; margin: 0 0 2px; }
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5; min-width: 140px;
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12); padding: 8px 10px; font-size: 13px; line-height: 1.4;
+}
+.tooltip .t { color: var(--text-2); margin-bottom: 4px; }
+.tooltip .row { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tooltip .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+.tooltip .v { font-weight: 600; }
+.tooltip .n { color: var(--text-2); }
+.legend { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); margin-top: 10px; flex-wrap: wrap; }
+.legend .ramp { width: 180px; height: 10px; border-radius: 5px; }
+.legend .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--ring); }
+button.table-toggle {
+  margin-top: 12px; background: none; border: 1px solid var(--ring); color: var(--text-2);
+  border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+button.table-toggle:hover { color: var(--text-1); }
+.table-view { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-2); font-weight: 600; }
+.method h3 { font-size: 16px; margin: 18px 0 4px; }
+.method p, .method li { color: var(--text-2); font-size: 15px; max-width: 720px; }
+.method strong { color: var(--text-1); }
+code { font-size: 0.92em; }
+footer { color: var(--text-2); font-size: 14px; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+<div class="wrap">
+  <header>
+    <h1 id="title">Twenty years of Hacker News, read by an AI, for $3</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>What Hacker News talks about</h2>
+    <p class="sub">Share of comments about each topic, by year. Shaded: 90% interval.</p>
+    <div class="multiples" id="topics"></div>
+    <p class="finding" id="f-topics"></p>
+    <button class="table-toggle" data-table="topics">Show table</button>
+    <div class="table-view" id="table-topics" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>The AI takeover</h2>
+    <p class="sub">Share of comments about AI each year, against every other topic (gray).</p>
+    <div class="chart" id="ai"></div>
+    <p class="finding" id="f-ai"></p>
+  </section>
+
+  <section class="card">
+    <h2>How Hacker News feels about each topic</h2>
+    <p class="sub">Average attitude of comments on a topic, from very negative (0) to very positive (4); 2 is neutral. Empty cells: too few comments to say.</p>
+    <div class="chart" id="mood"></div>
+    <div class="legend" id="mood-legend"></div>
+    <p class="finding" id="f-mood"></p>
+    <button class="table-toggle" data-table="mood">Show table</button>
+    <div class="table-view" id="table-mood" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>Is Hacker News getting snarkier?</h2>
+    <p class="sub">Share of comments that are dismissive, sarcastic or condescending, and share that add information, experience or an argument.</p>
+    <div class="pair">
+      <div><h3>Snarky</h3><div class="chart" id="snark"></div></div>
+      <div><h3>Substantive</h3><div class="chart" id="subst"></div></div>
+    </div>
+    <p class="finding" id="f-snark"></p>
+    <button class="table-toggle" data-table="tone">Show table</button>
+    <div class="table-view" id="table-tone" hidden></div>
+  </section>
+
+  <section class="card method">
+    <h2>How this was made</h2>
+    <div id="method"></div>
+  </section>
+
+  <footer>
+    Code, data and every answer: <a href="https://github.com/efekamak/hn-for-3-dollars">github.com/efekamak/hn-for-3-dollars</a>.
+    Built by <a href="https://github.com/efekamak">@efekamak</a> with <a href="https://typesafe.ai">TypeSafe AI</a>'s Jev.
+    Comments come from the public <a href="https://hn.algolia.com/api">HN Algolia API</a>; authors were never stored.
+  </footer>
+</div>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const META = DATA.meta;
+const YEARS = Object.keys(DATA.years).map(Number).sort((a, b) => a - b);
+const Y = (y) => DATA.years[String(y)];
+const TOPIC_KEYS = Object.keys(META.topics);
+const TOPIC_NAMES = {
+  ai: "AI & machine learning", programming: "Programming & tools", startups: "Startups & business",
+  crypto: "Crypto", work: "Jobs & careers", security: "Security & privacy",
+  big_tech: "Big Tech & regulation", science: "Science & hardware", society: "Politics & society", other: "Everything else",
+};
+const LAST = YEARS[YEARS.length - 1];
+const LAST_FULL = LAST >= new Date().getUTCFullYear() ? LAST - 1 : LAST;
+const MIN_TOPIC_COMMENTS = 40;
+
+// ---------- small helpers ----------
+const SVGNS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs = {}, parent) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function html(tag, attrs = {}, parent, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+const money = (v) => "$" + (v < 0.1 ? v.toFixed(4) : v.toFixed(2));
+const compact = (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? Math.round(v / 1e3) + "K" : v.toLocaleString("en-US");
+function niceTicks(max, count = 4) {
+  const raw = max / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const ticks = [];
+  for (let v = 0; v <= max + 1e-9; v += step) ticks.push(+v.toFixed(10));
+  if (ticks[ticks.length - 1] < max) ticks.push(+(ticks[ticks.length - 1] + step).toFixed(10));
+  return ticks;
+}
+
+// ---------- tooltip ----------
+function tooltip(container) {
+  const tip = html("div", { class: "tooltip", role: "status" }, container);
+  tip.hidden = true;
+  return {
+    show(x, y, title, rows) {
+      tip.replaceChildren();
+      html("div", { class: "t" }, tip, title);
+      for (const r of rows) {
+        const row = html("div", { class: "row" }, tip);
+        if (r.color) html("span", { class: "key", style: `background:${r.color}` }, row);
+        html("span", { class: "v" }, row, r.value);
+        html("span", { class: "n" }, row, r.label);
+      }
+      tip.hidden = false;
+      const cw = container.clientWidth, tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(cw - tw, x + 14)) + "px";
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + "px";
+    },
+    hide() { tip.hidden = true; },
+  };
+}
+
+// ---------- line chart ----------
+// series: [{name, pts: [{x, y, lo, hi}], emphasis: bool, label: bool}]
+function lineChart(container, { series, height = 260, yMax, yFmt = (v) => pct(v), refs = [], compact: small = false, endLabel = true }) {
+  container.replaceChildren();
+  const W = container.clientWidth || 600;
+  const accent = css("--accent"), muted = css("--muted"), grid = css("--grid"), axis = css("--axis"), surface = css("--surface");
+  const labeled = series.filter((s) => s.label && endLabel);
+  const m = { l: small ? 30 : 40, r: labeled.length ? (small ? 8 : 64) : 10, t: 10, b: 22 };
+  const iw = W - m.l - m.r, ih = height - m.t - m.b;
+  const xs = YEARS;
+  const top = yMax ?? Math.max(...series.flatMap((s) => s.pts.map((p) => p.hi ?? p.y)));
+  const ticks = niceTicks(top, small ? 2 : 4);
+  const ymax = ticks[ticks.length - 1];
+  const sx = (x) => m.l + ((x - xs[0]) / (xs[xs.length - 1] - xs[0])) * iw;
+  const sy = (y) => m.t + ih - (y / ymax) * ih;
+  const root = svg("svg", { viewBox: `0 0 ${W} ${height}`, height, role: "img", "aria-label": series.filter((s) => s.emphasis).map((s) => s.name).join(", ") }, container);
+
+  for (const t of ticks) {
+    svg("line", { x1: m.l, x2: m.l + iw, y1: sy(t), y2: sy(t), stroke: t === 0 ? axis : grid, "stroke-width": 1 }, root);
+    svg("text", { x: m.l - 6, y: sy(t) + 4, "text-anchor": "end" }, root).textContent = yFmt(t);
+  }
+  const step = W < 520 ? 5 : W < 760 ? 3 : 2;
+  const xTicks = small ? [xs[0], xs[xs.length - 1]] : xs.filter((x) => (LAST - x) % step === 0);
+  for (const x of xTicks) {
+    svg("text", { x: sx(x), y: height - 4, "text-anchor": x === xs[0] && small ? "start" : x === xs[xs.length - 1] && small ? "end" : "middle" }, root).textContent = x;
+  }
+  for (const r of refs) {
+    const x = sx(r.x);
+    svg("line", { x1: x, x2: x, y1: m.t, y2: m.t + ih, stroke: css("--text-2"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, root);
+    svg("text", { x: x - 6, y: m.t + 12, "text-anchor": "end" }, root).textContent = r.label;
+  }
+  const ordered = [...series.filter((s) => !s.emphasis), ...series.filter((s) => s.emphasis)];
+  for (const s of ordered) {
+    const color = s.emphasis ? accent : muted;
+    if (s.emphasis && s.pts[0].lo !== undefined) {
+      const up = s.pts.map((p) => `${sx(p.x)},${sy(p.hi)}`).join(" L");
+      const down = [...s.pts].reverse().map((p) => `${sx(p.x)},${sy(p.lo)}`).join(" L");
+      svg("path", { d: `M${up} L${down} Z`, fill: color, "fill-opacity": 0.12 }, root);
+    }
+    svg("path", { d: "M" + s.pts.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" L"), fill: "none", stroke: color, "stroke-width": s.emphasis ? 2 : 1.25, "stroke-linejoin": "round", "stroke-linecap": "round" }, root);
+    if (s.emphasis) {
+      const e = s.pts[s.pts.length - 1];
+      svg("circle", { cx: sx(e.x), cy: sy(e.y), r: 4, fill: color, stroke: surface, "stroke-width": 2 }, root);
+      if (s.label && endLabel && !small) {
+        svg("text", { x: sx(e.x) + 9, y: sy(e.y) + 4, class: "label" }, root).textContent = yFmt(e.y);
+      }
+    }
+  }
+
+  // crosshair + tooltip
+  const tip = tooltip(container);
+  const cross = svg("line", { y1: m.t, y2: m.t + ih, stroke: axis, "stroke-width": 1, visibility: "hidden" }, root);
+  const hit = svg("rect", { x: m.l, y: 0, width: iw, height, fill: "transparent" }, root);
+  const move = (ev) => {
+    const box = root.getBoundingClientRect();
+    const px = ((ev.clientX - box.left) / box.width) * W;
+    const x = xs.reduce((a, b) => (Math.abs(sx(b) - px) < Math.abs(sx(a) - px) ? b : a));
+    cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.setAttribute("visibility", "visible");
+    const rows = series
+      .map((s) => ({ s, p: s.pts.find((p) => p.x === x) }))
+      .filter((r) => r.p)
+      .sort((a, b) => (b.s.emphasis - a.s.emphasis) || (b.p.y - a.p.y))
+      .slice(0, small ? 1 : 6)
+      .map(({ s, p }) => ({ color: s.emphasis ? accent : muted, value: yFmt(p.y), label: series.length > 1 || small ? s.name : (p.lo !== undefined ? `${yFmt(p.lo)}–${yFmt(p.hi)}` : "") }));
+    tip.show(sx(x) * (box.width / W), 0, String(x) + (x === LAST && LAST !== LAST_FULL ? " (to date)" : ""), rows);
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { tip.hide(); cross.setAttribute("visibility", "hidden"); });
+}
+
+// ---------- diverging heatmap ----------
+function srgbToOklab(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  const l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+  const m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+  const s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function oklabToHex([L, a, b]) {
+  const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+  const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+  const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return "#" + rgb.map((v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055))).toString(16).padStart(2, "0")).join("");
+}
+function diverging(t) { // t in [-1, 1]
+  const mid = srgbToOklab(css("--mid")), pole = srgbToOklab(t < 0 ? css("--neg") : css("--pos"));
+  const k = Math.min(1, Math.abs(t));
+  return oklabToHex(mid.map((v, i) => v + (pole[i] - v) * k));
+}
+
+function moodCells() {
+  return TOPIC_KEYS.filter((k) => k !== "other").map((k) => ({
+    key: k,
+    cells: YEARS.map((y) => {
+      const d = Y(y), count = d.n * d.topic_share[k][0];
+      return { year: y, count, v: d.topic_sentiment[k][0], lo: d.topic_sentiment[k][1], hi: d.topic_sentiment[k][2], ok: count >= MIN_TOPIC_COMMENTS };
+    }),
+  }));
+}
+
+function heatmap(container, legend) {
+  container.replaceChildren();
+  const rows = moodCells();
+  const W = container.clientWidth || 600;
+  const labelW = W < 520 ? 118 : 160, gap = 2;
+  const cw = (W - labelW) / YEARS.length, ch = 26;
+  const H = rows.length * ch + 22;
+  const vals = rows.flatMap((r) => r.cells.filter((c) => c.ok).map((c) => Math.abs(c.v - 2)));
+  const span = Math.max(0.3, Math.ceil(Math.max(...vals) * 10) / 10);
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Average attitude by topic and year" }, container);
+  const tip = tooltip(container);
+  rows.forEach((r, i) => {
+    svg("text", { x: 0, y: i * ch + ch / 2 + 4 }, root).textContent = TOPIC_NAMES[r.key];
+    r.cells.forEach((c, j) => {
+      const x = labelW + j * cw, y = i * ch;
+      const rect = svg("rect", {
+        x: x + gap / 2, y: y + gap / 2, width: cw - gap, height: ch - gap, rx: 3,
+        fill: c.ok ? diverging((c.v - 2) / span) : "transparent",
+        stroke: c.ok ? "none" : css("--grid"),
+      }, root);
+      rect.addEventListener("pointermove", (ev) => {
+        const box = container.getBoundingClientRect();
+        tip.show(ev.clientX - box.left, ev.clientY - box.top, `${TOPIC_NAMES[r.key]}, ${c.year}`,
+          c.ok ? [{ value: c.v.toFixed(2), label: `attitude (90%: ${c.lo.toFixed(2)}–${c.hi.toFixed(2)})` }, { value: Math.round(c.count).toLocaleString("en-US"), label: "comments in sample" }]
+               : [{ value: Math.round(c.count).toLocaleString("en-US"), label: "comments: too few to say" }]);
+      });
+      rect.addEventListener("pointerleave", () => tip.hide());
+    });
+  });
+  YEARS.forEach((y, j) => {
+    if ((LAST - y) % (W < 520 ? 5 : W < 760 ? 3 : 2) === 0) svg("text", { x: labelW + j * cw + cw / 2, y: H - 4, "text-anchor": "middle" }, root).textContent = y;
+  });
+  legend.replaceChildren();
+  html("span", {}, legend, `more negative (${(2 - span).toFixed(1)})`);
+  const stops = [-1, -0.5, 0, 0.5, 1].map((t, i) => `${diverging(t)} ${i * 25}%`).join(",");
+  html("span", { class: "ramp", style: `background:linear-gradient(90deg,${stops})` }, legend);
+  html("span", {}, legend, `more positive (${(2 + span).toFixed(1)})`);
+  html("span", { class: "swatch", style: "background:transparent" }, legend);
+  html("span", {}, legend, "too few comments");
+}
+
+// ---------- tables ----------
+function table(rowsHead, rows) {
+  const t = document.createElement("table");
+  const hr = html("tr", {}, html("thead", {}, t));
+  rowsHead.forEach((h) => html("th", {}, hr, h));
+  const body = html("tbody", {}, t);
+  rows.forEach((r) => { const tr = html("tr", {}, body); r.forEach((c) => html("td", {}, tr, c)); });
+  return t;
+}
+const TABLES = {
+  topics: () => table(["Year", "Comments", ...TOPIC_KEYS.map((k) => TOPIC_NAMES[k])], YEARS.map((y) => [y, Y(y).n.toLocaleString("en-US"), ...TOPIC_KEYS.map((k) => pct(Y(y).topic_share[k][0], 1))])),
+  mood: () => table(["Topic", ...YEARS], moodCells().map((r) => [TOPIC_NAMES[r.key], ...r.cells.map((c) => (c.ok ? c.v.toFixed(2) : "–"))])),
+  tone: () => table(["Year", "Snarky", "90% interval", "Substantive", "90% interval"], YEARS.map((y) => {
+    const d = Y(y);
+    return [y, pct(d.snark[0], 1), `${pct(d.snark[1], 1)}–${pct(d.snark[2], 1)}`, pct(d.substantive[0], 1), `${pct(d.substantive[1], 1)}–${pct(d.substantive[2], 1)}`];
+  })),
+};
+document.querySelectorAll("button.table-toggle").forEach((b) => b.addEventListener("click", () => {
+  const box = document.getElementById("table-" + b.dataset.table);
+  if (!box.firstChild) box.appendChild(TABLES[b.dataset.table]());
+  box.hidden = !box.hidden;
+  b.textContent = box.hidden ? "Show table" : "Hide table";
+}));
+
+// ---------- text ----------
+function fill(id, text) { const n = document.getElementById(id); if (n && text) n.textContent = text; }
+function renderText() {
+  document.getElementById("title").textContent = `Twenty years of Hacker News, read by an AI, for ${money(META.cost_usd)}`;
+  fill("lede", `${META.comments.toLocaleString("en-US")} comments, drawn at random from every year of Hacker News since ${YEARS[0]}, each read by Jev, a model from TypeSafe AI that answers typed questions with probabilities instead of writing text. Four questions per comment: what is it about, how does it feel, is it snarky, does it add anything. Total bill: ${money(META.cost_usd)}.`);
+  const kpis = document.getElementById("kpis");
+  kpis.replaceChildren();
+  const tile = (label, value, note) => { const t = html("div", { class: "tile" }, kpis); html("div", { class: "label" }, t, label); html("div", { class: "value" }, t, value); if (note) html("div", { class: "note" }, t, note); };
+  tile("Comments read", compact(META.comments), `${YEARS[0]}–${LAST}`);
+  tile("Total cost", money(META.cost_usd), `${compact(META.input_tokens)} input tokens`);
+  tile("Comments per dollar", compact(Math.round(META.comments / META.cost_usd)), "4 questions each");
+  tile("Time per comment", `${META.latency_ms_p50} ms`, `median; 95th pct ${META.latency_ms_p95} ms`);
+  if (META.wall_seconds) tile("Whole run", `${Math.round(META.wall_seconds / 60)} min`, `${META.calls_per_second} comments/s`);
+  for (const [id, text] of Object.entries(DATA.findings || {})) fill(id, text);
+}
+
+function renderMethod() {
+  const m = document.getElementById("method");
+  m.replaceChildren();
+  const p = (parent, parts) => { const el = html("p", {}, parent); parts.forEach((x) => (typeof x === "string" ? el.append(x) : el.append(html(x[0], x[1] || {}, null, x[2])))); return el; };
+  html("h3", {}, m, "The sample");
+  p(m, ["Each year was cut into equal time windows. Windows were drawn at random and every comment in a drawn window kept, so every comment from a year had the same chance of being picked. About ", ["strong", {}, Math.round(META.comments / YEARS.length).toLocaleString("en-US")], " comments per year were read. Jev saw the thread title and the comment, never the author. ", LAST !== LAST_FULL ? `${LAST} runs to mid-December.` : ""]);
+  html("h3", {}, m, "The questions");
+  const ul = html("ul", {}, m);
+  [["Topic", "a choice of ten topics, with a probability for each"], ["Attitude", "a score from very negative (0) to very positive (4)"], ["Snarky", "yes/no: dismissive, sarcastic or condescending"], ["Substantive", "yes/no: adds information, experience or an argument"]].forEach(([a, b]) => { const li = html("li", {}, ul); html("strong", {}, li, a + ": "); li.append(b); });
+  p(m, ["All four are answered in one call, as typed values: no text is generated and nothing needs parsing."]);
+  html("h3", {}, m, "Counting with probabilities");
+  const d = Y(LAST_FULL);
+  const diffs = TOPIC_KEYS.map((k) => ({ k, mean: d.topic_share[k][0], top: d.topic_argmax_share[k] })).sort((a, b) => b.mean - a.mean);
+  p(m, ["A topic's share is the ", ["strong", {}, "average probability"], " Jev gives it, not the number of comments where it wins. If the probabilities are calibrated, the average is an unbiased estimate of the share; counting winners undercounts topics that are often a close second. The two differ, here for ", String(LAST_FULL), ":"]);
+  m.appendChild(table(["Topic", "Average probability", "Comments where it wins"], diffs.map((r) => [TOPIC_NAMES[r.k], pct(r.mean, 1), pct(r.top, 1)])));
+  const V = DATA.validation;
+  if (V) {
+    html("h3", {}, m, "What I got wrong first");
+    p(m, ["The first run asked whether a comment was “dismissive, sarcastic or condescending toward someone or something”. The shares came out near 45%, which looked too high. Reading the comments showed why: plain criticism of a product or an idea counted as snark. I stopped the run and compared four wordings on 60 comments with reference labels:"]);
+    m.appendChild(table(["Wording", "Ranks snarky first (AUC)", "Error (Brier, lower is better)", `Average probability (reference: ${V.reference_rate.toFixed(2)})`],
+      V.wordings.map((w) => [w.name, w.auc.toFixed(2), w.brier.toFixed(3), w.mean_p.toFixed(2)])));
+    p(m, ["Even the first wording ranked comments well; what was wrong was what the question meant. The chosen wording halves the error. Comments read before the change were asked the new question again (", ["code", {}, "hn3/reask.py"], "). The substantive question passed the same check as written (AUC ", V.substantive.auc.toFixed(2), ", average ", V.substantive.mean_p.toFixed(2), " against ", V.substantive.reference_rate.toFixed(2), "). ", ["strong", {}, "Caveat: "], "the 60 reference labels were made by Claude, the AI model the author built this with, not by a person, and 60 comments is a small set. They are in ", ["code", {}, "data/validation/gold.json"], " for anyone to check."]);
+  }
+  html("h3", {}, m, "Uncertainty");
+  p(m, ["Intervals are 90% cluster-bootstrap intervals: whole sampling windows are resampled, because comments in the same few minutes come from the same threads. They cover sampling error, not errors in Jev's answers."]);
+  html("h3", {}, m, "Cost");
+  p(m, [`Jev charged for ${META.input_tokens.toLocaleString("en-US")} input tokens at $${META.price_per_mtok} per million; output tokens are free. That is ${money(META.cost_usd)} for the run, about ${Math.round(META.input_tokens / META.comments)} tokens per comment. Model: ${META.models.join(", ")}.`]);
+}
+
+// ---------- charts ----------
+function seriesOf(get) { return YEARS.map((y) => { const [v, lo, hi] = get(Y(y)); return { x: y, y: v, lo, hi }; }); }
+function renderCharts() {
+  const box = document.getElementById("topics");
+  box.replaceChildren();
+  const topMax = Math.max(...YEARS.flatMap((y) => TOPIC_KEYS.map((k) => Y(y).topic_share[k][2])));
+  const order = [...TOPIC_KEYS].sort((a, b) => Y(LAST_FULL).topic_share[b][0] - Y(LAST_FULL).topic_share[a][0]);
+  for (const k of order) {
+    const cell = html("div", {}, box);
+    const h = html("h3", {}, cell, TOPIC_NAMES[k] + " ");
+    html("span", { class: "now" }, h, pct(Y(LAST_FULL).topic_share[k][0]) + ` in ${LAST_FULL}`);
+    const c = html("div", { class: "chart" }, cell);
+    lineChart(c, { series: [{ name: TOPIC_NAMES[k], pts: seriesOf((d) => d.topic_share[k]), emphasis: true }], height: 110, yMax: topMax, compact: true, endLabel: false });
+  }
+  lineChart(document.getElementById("ai"), {
+    series: TOPIC_KEYS.filter((k) => k !== "other").map((k) => ({ name: TOPIC_NAMES[k], pts: seriesOf((d) => d.topic_share[k]), emphasis: k === "ai", label: k === "ai" })),
+    refs: [{ x: 2022.9, label: "ChatGPT" }],
+  });
+  heatmap(document.getElementById("mood"), document.getElementById("mood-legend"));
+  const tone = (key) => ({ series: [{ name: key, pts: seriesOf((d) => d[key]), emphasis: true, label: true }], height: 220 });
+  lineChart(document.getElementById("snark"), tone("snark"));
+  lineChart(document.getElementById("subst"), tone("substantive"));
+}
+
+renderText();
+renderMethod();
+renderCharts();
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderCharts, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderCharts);
+</script>
+</body>
+</html>

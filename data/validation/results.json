@@ -1,0 +1,45 @@
+{
+ "about": "Each wording asked Jev only the snark question about the 60 reference comments (jev-1.14.0, 2026-12-17). Lower Brier score is better; mean probability should be close to the reference rate (0.32) if the wording is calibrated.",
+ "reference_rate": 0.32,
+ "wordings": [
+  {
+   "name": "v1 (first run)",
+   "text": "The comment is dismissive, sarcastic or condescending toward someone or something.",
+   "auc": 0.906,
+   "brier": 0.208,
+   "accuracy": 0.67,
+   "mean_p": 0.58
+  },
+  {
+   "name": "v2 (chosen)",
+   "text": "The comment uses sarcasm, mockery or a condescending tone toward people. True: sarcastic, mocking, condescending or contemptuous toward a person or group. False: sincere; neutral, friendly or plainly critical; disagreeing with or criticizing a product or idea in plain words is not snark.",
+   "auc": 0.941,
+   "brier": 0.099,
+   "accuracy": 0.85,
+   "mean_p": 0.4
+  },
+  {
+   "name": "short",
+   "text": "Is the comment sarcastic or condescending? Plain disagreement or criticism does not count.",
+   "auc": 0.918,
+   "brier": 0.125,
+   "accuracy": 0.8,
+   "mean_p": 0.44
+  },
+  {
+   "name": "criteria only",
+   "text": "True: sarcastic, mocking or condescending. False: sincere; plain statements, questions, disagreement or criticism.",
+   "auc": 0.909,
+   "brier": 0.134,
+   "accuracy": 0.8,
+   "mean_p": 0.44
+  }
+ ],
+ "substantive": {
+  "text": "The comment adds information, experience or an argument, not just a quip or reaction.",
+  "auc": 0.95,
+  "brier": 0.102,
+  "mean_p": 0.75,
+  "reference_rate": 0.72
+ }
+}

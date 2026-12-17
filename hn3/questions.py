@@ -9,6 +9,11 @@ from typesafe_sdk import Choice, Noul, Score
 
 MODEL = "jev-latest"
 
+# Bumped whenever a question changes. v1 asked about "dismissive, sarcastic or condescending
+# toward someone or something", which also caught plain criticism of products and ideas; see
+# data/validation/ for the comparison that replaced it.
+QUESTION_VERSION = 2
+
 # Ordered, so answers can be stored compactly as probability lists in this order.
 TOPICS: dict[str, str] = {
     "ai": "AI, machine learning, LLMs, chatbots",
@@ -35,7 +40,12 @@ QUESTIONS = {
         criteria=SENTIMENT_LEVELS,
     ),
     "snark": Noul(
-        instructions="The comment is dismissive, sarcastic or condescending toward someone or something.",
+        instructions="The comment uses sarcasm, mockery or a condescending tone toward people.",
+        criteria={
+            "true": "Sarcastic, mocking, condescending or contemptuous toward a person or group",
+            "false": "Sincere: neutral, friendly or plainly critical. Disagreeing with or criticizing "
+            "a product or idea in plain words is not snark.",
+        },
     ),
     "substantive": Noul(
         instructions="The comment adds information, experience or an argument, not just a quip or reaction.",

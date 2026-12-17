@@ -23,6 +23,8 @@ def main() -> None:
     sub.add_parser("cost", help="show tokens and dollars spent so far")
     sub.add_parser("pack", help="write the committed, compressed copy of the answers")
     sub.add_parser("analyze", help="compute yearly numbers for the site")
+    p = sub.add_parser("reask-snark", help="re-ask the revised snark question for older answers")
+    p.add_argument("--budget", type=float, default=2.00)
 
     args = parser.parse_args()
 
@@ -44,6 +46,10 @@ def main() -> None:
         print(f"{len(rows)} comments answered; {tokens:,} input tokens (incl. test allowance) = ${usd(tokens):.4f}")
         if rows:
             print(f"mean {sum(r['in'] for r in rows) / len(rows):.0f} input tokens per comment")
+    elif args.command == "reask-snark":
+        from hn3.reask import reask_snark
+
+        asyncio.run(reask_snark(args.budget))
     elif args.command == "analyze":
         from hn3.analyze import main as analyze
 
